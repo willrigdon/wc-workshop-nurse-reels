@@ -94,10 +94,13 @@
     }
     .card img {
       width: 100%;
-      aspect-ratio: 1;
-      object-fit: cover;
+      height: auto;
+      aspect-ratio: 1 / 1;
+      object-fit: contain;
+      object-position: center;
       background: #ECE9E4;
       display: block;
+      flex-shrink: 0;
     }
     .card-body {
       padding: 12px 12px 14px;
