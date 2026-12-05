@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#060E19">
+  <title>Nurse Appreciation · WC Workshop</title>
+  <link rel="icon" href="images/logo.webp" type="image/webp">
+  <style>
+    :root {
+      --navy: #060E19;
+      --navy-2: #0C1A2C;
+      --teal: #3E9A8D;
+      --teal-bright: #4ECDB8;
+      --purple: #7B4FD1;
+      --purple-soft: #EDE6F8;
+      --bg: #F6F3EE;
+      --card: #FFFFFF;
+      --text: #1B2430;
+      --muted: #5C6570;
+      --line: #E4DFD7;
+      --shadow: 0 8px 24px rgba(6, 14, 25, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--teal); }
+
+    .header {
+      background: var(--navy);
+      text-align: center;
+      padding: 20px 20px 8px;
+    }
+    .header img {
+      width: min(280px, 72vw);
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .header-rule {
+      height: 4px;
+      background: linear-gradient(90deg, var(--teal-bright), var(--purple), #9A3B3A);
+    }
+
+    .intro {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 20px 8px;
+      text-align: center;
+    }
+    .intro h1 {
+      font-size: clamp(1.6rem, 5.5vw, 2.15rem);
+      line-height: 1.2;
+      margin: 0 0 12px;
+      letter-spacing: -0.02em;
+    }
+    .intro p {
+      margin: 0 auto;
+      max-width: 36em;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .grid-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 16px 8px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 2px solid transparent;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .card.is-picked {
+      border-color: var(--teal);
+      box-shadow: 0 8px 24px rgba(62, 154, 141, 0.18);
+    }
+    .card img {
+      width: 100%;
+      aspect-ratio: 1;
+      object-fit: cover;
+      background: #ECE9E4;
+      display: block;
+    }
+    .card-body {
+      padding: 12px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .card h2 {
+      font-size: 0.98rem;
+      line-height: 1.25;
+      margin: 0;
+      min-height: 2.5em;
+    }
+     .pick { margin-top: auto;
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font: inherit;
+      font-weight: 650;
+      font-size: 0.95rem;
+      cursor: pointer;
+      background: var(--navy);
+      color: #fff;
+      min-height: 44px;
+      width: 100%;
+    }
+    .pick:hover { background: var(--navy-2); }
+    .pick:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: 2px; }
+    .card.is-picked .pick {
+      background: var(--teal);
+      color: #fff;
+    }
+
+    .order {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 36px 16px 24px;
+    }
+    .order h2 {
+      font-size: 1.45rem;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+    .order > .hint {
+      color: var(--muted);
+      margin: 0 0 20px;
+    }
+    .field {
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-weight: 650;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .req { color: var(--purple); }
+    input[type="text"], textarea {
+      width: 100%;
+      font: inherit;
+      padding: 12px 14px;
+      border: 1.5px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      min-height: 48px;
+    }
+    input[type="text"]:focus, textarea:focus {
+      outline: 3px solid rgba(62, 154, 141, 0.35);
+      border-color: var(--teal);
+    }
+    textarea { min-height: 96px; resize: vertical; }
+
+    .empty-picks {
+      background: #fff;
+      border: 1.5px dashed var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      color: var(--muted);
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .picked-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 18px; }
+    .picked-item {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+    }
+    .picked-item h3 {
+      margin: 0 0 12px;
+      font-size: 1rem;
+    }
+    .picked-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .qty {
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .qty button {
+      appearance: none;
+      border: 0;
+      background: var(--purple-soft);
+      color: var(--navy);
+      width: 44px;
+      height: 44px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .qty button:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: -3px; }
+    .qty span {
+      min-width: 2.2em;
+      text-align: center;
+      font-weight: 700;
+    }
+    .choice {
+      display: flex;
+      border: 1.5px solid var(--line);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .choice button {
+      appearance: none;
+      border: 0;
+      background: #fff;
+      color: var(--text);
+      padding: 0 16px;
+      height: 44px;
+      font: inherit;
+      font-weight: 650;
+      cursor: pointer;
+    }
+    .choice button[aria-pressed="true"] {
+      background: var(--navy);
+      color: #fff;
+    }
+    .choice button:focus-visible { outline: 3px solid var(--teal-bright); outline-offset: -3px; }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .btn-primary, .btn-secondary {
+      appearance: none;
+      border-radius: 999px;
+      font: inherit;
+      font-weight: 700;
+      font-size: 1.05rem;
+      min-height: 52px;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 18px;
+    }
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+      border: 0;
+    }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-primary[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--navy);
+      border: 2px solid var(--navy);
+    }
+    .btn-primary:focus-visible, .btn-secondary:focus-visible {
+      outline: 3px solid var(--teal-bright);
+      outline-offset: 2px;
+    }
+    .fallback-note {
+      color: var(--muted);
+      font-size: 0.92rem;
+      text-align: center;
+      margin: 6px 0 0;
+    }
+    .copy-status {
+      text-align: center;
+      font-weight: 650;
+      color: var(--teal);
+      min-height: 1.4em;
+      margin: 4px 0 0;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px 36px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    footer span { color: var(--navy); font-weight: 650; }
+
+    @media (min-width: 720px) {
+      .header { padding: 28px 24px 10px; }
+      .header img { width: 320px; }
+      .grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 18px;
+      }
+      .card h2 { font-size: 1.02rem; min-height: 2.6em; }
+      .actions {
+        flex-direction: row;
+      }
+      .btn-primary, .btn-secondary { flex: 1; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <img src="images/logo.webp" width="640" height="558" alt="WC Workshop, Personalized Creations">
+  </header>
+  <div class="header-rule" aria-hidden="true"></div>
+
+  <section class="intro">
+    <h1>A little thank-you for our nurses</h1>
+    <p>Pick your free badge reel topper — or a few favorites — and we’ll print them for you. Happy Nurse Appreciation.</p>
+  </section>
+
+  <section class="grid-wrap" aria-label="Badge reel toppers">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="order" id="order">
+    <h2>Your order</h2>
+    <p class="hint">Tell us who you are, how many you’d like, and whether each one should be a reel topper or a magnet.</p>
+
+    <div class="field">
+      <label for="name">Name <span class="req">*</span></label>
+      <input type="text" id="name" name="name" autocomplete="name" required placeholder="Your name">
+    </div>
+    <div class="field">
+      <label for="unit">Unit or department</label>
+      <input type="text" id="unit" name="unit" autocomplete="organization" placeholder="Optional">
+    </div>
+
+    <div id="picked"></div>
+
+    <div class="field">
+      <label for="notes">Notes</label>
+      <textarea id="notes" name="notes" placeholder="Colors, timing, or anything else we should know"></textarea>
+    </div>
+
+    <div class="actions">
+      <a class="btn-primary" id="submit" href="#" role="button">Send order</a>
+      <button type="button" class="btn-secondary" id="copy">Copy order</button>
+    </div>
+    <p class="fallback-note">No email app on this phone? Copy your order and text or email it to Will.</p>
+    <p class="copy-status" id="copy-status" aria-live="polite"></p>
+  </section>
+
+  <footer>WC Workshop · Personalized Creations</footer>
+
+  <script>
+    const ITEMS = [
+      { id: "coffee-gnome", name: "Coffee Gnome", file: "images/coffee-gnome.webp" },
+      { id: "keychain", name: "Student Nurse Tears IV Bag", file: "images/keychain.webp" },
+      { id: "lungs-badge-reel", name: "Lungs", file: "images/lungs-badge-reel.webp" },
+      { id: "nursing-student", name: "Nursing Student", file: "images/nursing-student.webp" },
+      { id: "one-mental-breakdown-later", name: "One Mental Breakdown Later", file: "images/one-mental-breakdown-later.webp" },
+      { id: "strawberry", name: "Strawberry", file: "images/strawberry.webp" },
+      { id: "student-nurse", name: "Student Nurse", file: "images/student-nurse.webp" },
+      { id: "xray-badge-reel", name: "X-Ray", file: "images/xray-badge-reel.webp" }
+    ];
+
+    const state = {};
+    ITEMS.forEach(function (item) {
+      state[item.id] = { picked: false, qty: 1, style: "reel" };
+    });
+
+    const grid = document.getElementById("grid");
+    ITEMS.forEach(function (item) {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.id = "card-" + item.id;
+      card.innerHTML =
+        '<img src="' + item.file + '" alt="' + item.name + ' badge reel topper" width="600" height="600">' +
+        '<div class="card-body">' +
+          "<h2>" + item.name + "</h2>" +
+          '<button type="button" class="pick" data-id="' + item.id + '" aria-pressed="false">Pick</button>' +
+        "</div>";
+      grid.appendChild(card);
+    });
+
+    grid.addEventListener("click", function (e) {
+      const btn = e.target.closest(".pick");
+      if (!btn) return;
+      toggle(btn.getAttribute("data-id"));
+    });
+
+    document.getElementById("name").addEventListener("input", refreshSubmit);
+    document.getElementById("unit").addEventListener("input", refreshSubmit);
+    document.getElementById("notes").addEventListener("input", refreshSubmit);
+
+    document.getElementById("submit").addEventListener("click", function (e) {
+      const href = buildMailto();
+      if (!href) {
+        e.preventDefault();
+        if (!hasPicks()) {
+          document.getElementById("copy-status").textContent = "Pick at least one topper first.";
+        } else if (!nameValue()) {
+          document.getElementById("copy-status").textContent = "Please add your name.";
+          document.getElementById("name").focus();
+        }
+        return;
+      }
+      this.href = href;
+    });
+
+    document.getElementById("copy").addEventListener("click", function () {
+      const status = document.getElementById("copy-status");
+      const text = buildBody();
+      if (!hasPicks()) {
+        status.textContent = "Pick at least one topper first.";
+        return;
+      }
+      if (!nameValue()) {
+        status.textContent = "Please add your name.";
+        document.getElementById("name").focus();
+        return;
+      }
+      function ok() { status.textContent = "Order copied. Text or email it to Will."; }
+      function fail() { status.textContent = "Couldn’t copy automatically. Please copy the text below."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok).catch(function () {
+          fallbackCopy(text) ? ok() : fail();
+        });
+      } else {
+        fallbackCopy(text) ? ok() : fail();
+      }
+    });
+
+    function toggle(id) {
+      state[id].picked = !state[id].picked;
+      if (state[id].picked && state[id].qty < 1) state[id].qty = 1;
+      renderPicked();
+      syncCards();
+      refreshSubmit();
+    }
+
+    function syncCards() {
+      ITEMS.forEach(function (item) {
+        const card = document.getElementById("card-" + item.id);
+        const btn = card.querySelector(".pick");
+        const on = state[item.id].picked;
+        card.classList.toggle("is-picked", on);
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        btn.textContent = on ? "Added" : "Pick";
+      });
+    }
+
+    function renderPicked() {
+      const wrap = document.getElementById("picked");
+      const picked = ITEMS.filter(function (item) { return state[item.id].picked; });
+      if (!picked.length) {
+        wrap.innerHTML = '<p class="empty-picks">Nothing picked yet. Tap Pick on any topper above.</p>';
+        return;
+      }
+      wrap.innerHTML = '<div class="picked-list">' + picked.map(function (item) {
+        const s = state[item.id];
+        return (
+          '<div class="picked-item" data-id="' + item.id + '">' +
+            "<h3>" + item.name + "</h3>" +
+            '<div class="picked-row">' +
+              '<div class="qty" aria-label="Quantity for ' + item.name + '">' +
+                '<button type="button" data-act="dec" aria-label="Decrease quantity">−</button>' +
+                '<span>' + s.qty + "</span>" +
+                '<button type="button" data-act="inc" aria-label="Increase quantity">+</button>' +
+              "</div>" +
+              '<div class="choice" role="group" aria-label="Reel or magnet for ' + item.name + '">' +
+                '<button type="button" data-act="style" data-style="reel" aria-pressed="' + (s.style === "reel") + '">Reel</button>' +
+                '<button type="button" data-act="style" data-style="magnet" aria-pressed="' + (s.style === "magnet") + '">Magnet</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>"
+        );
+      }).join("") + "</div>";
+    }
+
+    document.getElementById("picked").addEventListener("click", function (e) {
+      const itemEl = e.target.closest(".picked-item");
+      if (!itemEl) return;
+      const id = itemEl.getAttribute("data-id");
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      const act = btn.getAttribute("data-act");
+      if (act === "inc") state[id].qty += 1;
+      if (act === "dec") state[id].qty = Math.max(1, state[id].qty - 1);
+      if (act === "style") state[id].style = btn.getAttribute("data-style");
+      renderPicked();
+      refreshSubmit();
+    });
+
+    function nameValue() {
+      return document.getElementById("name").value.trim();
+    }
+    function hasPicks() {
+      return ITEMS.some(function (item) { return state[item.id].picked; });
+    }
+    function styleLabel(style) {
+      return style === "magnet" ? "magnet" : "reel topper";
+    }
+    function buildBody() {
+      const name = nameValue() || "(name)";
+      const unit = document.getElementById("unit").value.trim() || "(not given)";
+      const notes = document.getElementById("notes").value.trim() || "(none)";
+      const lines = ["Name: " + name, "Unit or department: " + unit, "", "Items:"];
+      ITEMS.forEach(function (item) {
+        const s = state[item.id];
+        if (!s.picked) return;
+        lines.push("- " + item.name + " × " + s.qty + " (" + styleLabel(s.style) + ")");
+      });
+      if (lines.length === 4) lines.push("- (none picked)");
+      lines.push("", "Notes: " + notes);
+      return lines.join("\n");
+    }
+    function buildMailto() {
+      if (!nameValue() || !hasPicks()) return "";
+      const subject = "3D Print Order - " + nameValue();
+      return "mailto:willrigdon@gmail.com?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(buildBody());
+    }
+    function refreshSubmit() {
+      const a = document.getElementById("submit");
+      const href = buildMailto();
+      if (href) {
+        a.href = href;
+        a.removeAttribute("aria-disabled");
+      } else {
+        a.href = "#order";
+        a.setAttribute("aria-disabled", "true");
+      }
+    }
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    renderPicked();
+    syncCards();
+    refreshSubmit();
+  </script>
+</body>
+</html>
